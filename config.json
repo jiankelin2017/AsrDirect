@@ -1,0 +1,22 @@
+{
+ "enabled": true,
+ "check_sec": 10,
+ "chars": 14,
+ "model": "",
+ "asr_model": "0.6b",
+ "subsync": true,
+ "subsync_track": "ST1=A1",
+ "asr_lang": "Chinese",
+ "asr_prompt": "",
+ "asr_batch": "auto",
+ "align_device": "gpu",
+ "idle_unload_sec": 1800,
+ "refresh_mode": "timeline",
+ "dict_fix": true,
+ "dict_groups": [],
+ "strip_punct": true,
+ "srt_export": true,
+ "direct_inject": true,
+ "auto_exit_with_resolve": true,
+ "aiassist": true
+}

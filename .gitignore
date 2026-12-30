@@ -1,0 +1,37 @@
+# 运行时与第三方运行时（由安装器下载，不入库）
+/runtime/
+/node/
+/models/
+/re/
+/backup/
+
+# 运行状态与产物
+/state/
+/logs/
+/output/
+/.metrics/
+/STOP
+
+# 缓存与字节码
+__pycache__/
+*.pyc
+*.pyo
+
+# 测试临时产物
+/tests/_tmp/
+/tests/_e2e_*.txt
+
+# 编辑器/系统杂物
+*.log
+*.bak
+*.bak_*
+Thumbs.db
+.DS_Store
+
+# 本机路径配置与核心运行时缓存（由安装器写入）
+/core/paths.json
+/core/rt/
+
+# 百度网盘本机凭据（不入库）
+/baidupan/baidu_app.json
+/baidupan/baidu_token.json
