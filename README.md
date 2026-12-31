@@ -2,6 +2,26 @@
 
 > 用本地 **Qwen3-ASR**（0.6B / 1.7B + ForcedAligner）替换 DaVinci Resolve 原生转录：识别结果直接注入 Resolve 原生转录体系，不导出再导入、不改 Resolve 安装目录、不联网、无需 API Key。
 
+## 使用方法与启动方法
+
+### 启动方法（安装与开机启动）
+
+1. **安装**：双击 `install.bat`（或运行 `runtime\python.exe -X utf8 install.py`），安装器会准备运行时、Node/Frida 与模型权重并校验。
+2. **启动后台**：重启一次 Resolve，打开顶部菜单 `工作区 → 脚本 → AsrDirect`，在面板点击「启动后台」。勾选「随 DaVinci 启停」后，Resolve 启动时自动拉起守护、退出时自动停止。
+3. **停止后台**：面板点击「停止后台」，或在安装目录放置 `STOP` 文件（约 1 秒退出，监视器数秒内拉起新守护）。
+4. **手动启动（可选）**：运行 `run.cmd`（无窗口 pythonw）或直接执行 `runtime\python.exe -X utf8 core\daemon.py`。
+
+常用安装参数：`--base`、`--skip-models`、`--skip-runtime`、`--no-start`、`--uninstall`（加 `--remove-models` 连模型一起删）。
+
+### 使用方法
+
+1. **转录**：在 Resolve 中选中音频/视频素材，点击原生「转录」按钮；实际运行的是本地 Qwen3-ASR，进度窗与对话框与官方一致。
+2. **生成字幕**：转录完成后，点击「从转录生成字幕」或「从音频创建字幕」把结果落到字幕轨；落轨默认去标点，可在设置框用「保留标点符号」开关切换。
+3. **字幕联动（可选）**：在面板点击「字幕联动」循环选择绑定（`off → ST1=A1 → ST1=V1`，按当前时间线轨道数生成）；绑定后片段的平移、裁剪会同步字幕，**删除片段同步删字幕须先在 Resolve 中用原生「链接片段」把片段与字幕链接**，未链接则跳过。
+4. **AI 助手（可选）**：`文件 → 设置 AI 助手...` 可写入 WorkBuddy AI / WorkBuddy / MiniMax Code 的 `mcp.json` 配置。
+
+## 当前版本
+
 当前版本 **v1.0.6**（2026-12-31），适配 **DaVinci Resolve Studio 21.2.2（Windows）**。v1.0.6 为审查修复与仓库清理：`aiassist` 遇到无法解析的 `mcp.json` 改为备份后中止写入（不再用空对象覆盖用户其它 MCP 配置）、AI 助手脚本加载失败补卸载、钩子补三处 `fastRange` 内存校验、`fusionscript.dll` 路径改环境变量优先加自动探测；清理文档与代码注释里的本机路径、清空 `纠正词典.txt` 中的第三方词条、e2e 临时文件改系统临时目录并自动清理。v1.0.5 包含：字幕联动的「删除片段 → 同步删除/裁剪字幕」改为以 Resolve 原生「链接片段」为前提（仅当被删片段与目标字幕轨的字幕已原生链接才同步，否则跳过并记日志；平移与裁剪仍按原规则），并修复原生链接后整体拖动时 `MoveItems` 连带搬动片段导致的反复移动循环。v1.0.4 包含：已有 Qwen 转录时再次点击「转录」持久词表标记（sticky + sidecar）强制 `qblock` 与回填、接管看门狗与脚本失联中止、命名互斥量单实例、落轨去标点补全、Qwen 进度文案统一（见文末「版本记录」）。
 
 ## 功能总览
@@ -24,15 +44,6 @@
 - DaVinci Resolve Studio **21.2.2**（版本强绑定，升级后需重新适配）
 - 支持 CUDA 的 NVIDIA GPU（0.6B 常驻约 3–5 GB 显存，空闲 30 分钟卸载）
 - 运行时、Node/Frida、模型权重由安装器准备与校验
-
-## 快速开始
-
-1. 双击 `install.bat`（或 `runtime\python.exe -X utf8 install.py`）。
-2. 重启一次 Resolve，打开 `工作区 → 脚本 → AsrDirect`，点「启动后台」（勾选「随 DaVinci 启停」可随 Resolve 自动起停）。
-3. 在 Resolve 中点击原生「转录」；完成后「从转录生成字幕」/「从音频创建字幕」落轨。
-4. 需要字幕跟片段联动时，在面板点「字幕联动」循环选择绑定（`off → ST1=A1 → ST1=V1`，按当前时间线轨道数生成）。
-
-常用安装参数：`--base`、`--skip-models`、`--skip-runtime`、`--no-start`、`--uninstall`（`--remove-models` 连模型一起删）。停止守护：面板「停止后台」或安装目录放 `STOP` 文件。
 
 ## 配置（config.json）
 
